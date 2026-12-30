@@ -147,7 +147,7 @@ export interface PdfInvoiceProps {
   invoiceNumber: string;
   issueDate: string;
   dueDate: string;
-  {sv ? "Valuta:" : "Currency:"} string;
+  currency: string;
   businessName: string;
   businessEmail: string;
   businessAddress?: string; businessTaxId?: string; businessOrgNumber?: string; clientTaxId?: string;
@@ -191,7 +191,7 @@ export function InvoicePdfDocument({
   const discountAmount = subtotal * (discountRate / 100);
   const taxableAmount = subtotal - discountAmount;
   const taxAmount = taxableAmount * (taxRate / 100);
-  const total = taxableAmount + taxAmount; const sv = template.id.includes("svensk") || ["SEK","NOK","DKK","ISK"].includes(currency.toUpperCase()) || /^(SE|NO|DK|FI|IS)/i.test(businessTaxId || "") || /^(SE|NO|DK|FI|IS)/i.test(clientTaxId || "");
+  const total = taxableAmount + taxAmount; const sv = tpl.id.includes("svensk") || ["SEK","NOK","DKK","ISK"].includes(currency.toUpperCase()) || /^(SE|NO|DK|FI|IS)/i.test(businessTaxId || "") || /^(SE|NO|DK|FI|IS)/i.test(clientTaxId || "");
 
   return (
     <Document>
@@ -286,7 +286,7 @@ export function InvoicePdfDocument({
             <Text style={styles.notesText}>{cleanNotes}</Text>
           </View>
         )}
-      {sv ? (<View style={{marginTop:24,borderTopWidth:1,borderTopColor:template.palette.border,paddingTop:12}}><Text>Er referens: {clientName || "-"} · Betalningsvillkor: 30 dagar netto · OCR-referens: {invoiceNumber}</Text><Text>Bankgiro / Plusgiro / IBAN / BIC: se betalningsuppgifter i noteringar. Ange fakturanummer/OCR vid betalning.</Text><Text>Dröjsmålsränta debiteras enligt räntelagen.</Text><Text style={{marginTop:8}}>{businessName} · Org.nr: {businessOrgNumber || "-"} · VAT-nr: {businessTaxId || "-"} · Godkänd för F-skatt · Momsregistrerad</Text></View>) : null}</Page>
+      {sv ? (<View style={{marginTop:24,borderTopWidth:1,borderTopColor:p.border,paddingTop:12}}><Text>Er referens: {clientName || "-"} · Betalningsvillkor: 30 dagar netto · OCR-referens: {invoiceNumber}</Text><Text>Bankgiro / Plusgiro / IBAN / BIC: se betalningsuppgifter i noteringar. Ange fakturanummer/OCR vid betalning.</Text><Text>Dröjsmålsränta debiteras enligt räntelagen.</Text><Text style={{marginTop:8}}>{businessName} · Org.nr: {businessOrgNumber || "-"} · VAT-nr: {businessTaxId || "-"} · Godkänd för F-skatt · Momsregistrerad</Text></View>) : null}</Page>
     </Document>
   );
 }
