@@ -67,7 +67,7 @@ export default function InvoicesListPage() {
   }, [search, selectedStatus]);
 
   const handleDelete = async (id: string) => {
-    if (confirm("Cancel and archive this invoice? Financial history will be retained.")) {
+    if (confirmDeleteId !== id) { setConfirmDeleteId(id); return; } setConfirmDeleteId(null); if (true) {
       try {
         await deleteInvoice(id);
         loadInvoices();
