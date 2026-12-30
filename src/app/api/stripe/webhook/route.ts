@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 1_000_000) return NextResponse.json({ error: "Webhook payload too large" }, { status: 413 });
 
-  let event: Stripe.Event;
+  let event!: Stripe.Event;
   try {
     const payload = await request.text();
     const stripe = new Stripe(secretKey, { apiVersion: "2025-07-30.acacia" as Stripe.LatestApiVersion });
