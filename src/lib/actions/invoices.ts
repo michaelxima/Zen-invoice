@@ -244,7 +244,7 @@ export async function getInvoiceAuditTrail(invoiceId: string): Promise<InvoiceAu
 
 export async function deleteInvoice(id: string): Promise<boolean> {
   const businessId = await getSessionBusinessId();
-  const updated = await invoicesQ.archiveForBusiness(id, businessId);
+  const updated = (await invoicesQ.archiveForBusiness(id, businessId)) as Array<{ id: string; status: string }>; 
   const invoice = updated[0];
   if (!invoice) throw new Error("Invoice not found, already paid, or has an active checkout; financial records are retained");
   await auditQ.create({ invoiceId: invoice.id, action: "cancelled", metadata: "Invoice archived/cancelled by the business; financial history retained" });
