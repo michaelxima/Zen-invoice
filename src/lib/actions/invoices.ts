@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { InvoiceDto, LineItemDto, InvoiceCommentDto, InvoiceAuditLogDto } from "@/lib/types/dto";
 import { calculateInvoiceTotals } from "../calculator";
 import { roundCurrencyAmount } from "../money";
-import { getSessionBusinessId } from "../auth/session";
+import { getSessionBusinessId } from "../auth/session"; import { getBillingUsage } from "../billing";
 import { invoicesQ, auditQ, clientsQ, businessesQ, dashboardMetricsQ } from "../db/queries";
 import { enforceRateLimit, getRequestRateLimitKey } from "../security/rate-limit";
 import { sendInvoiceEmail, getPublicOrigin } from "../email/send-invoice";
