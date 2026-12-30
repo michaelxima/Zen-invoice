@@ -49,7 +49,7 @@ export async function getBillingUsage(businessId: string) {
     .where(and(eq(invoices.businessId, businessId), gte(invoices.createdAt, start), lt(invoices.createdAt, end)));
   const paid = await db.execute(sql`SELECT count(*)::int AS value FROM billing_payments WHERE business_id = ${businessId} AND period = ${period} AND status = 'paid'`);
   const used = Number(usedRow?.value ?? 0);
-  const paidCredits = Number((paid.rows?.[0] as { value?: number } | undefined)?.value ?? 0);
+  const paidCredits = Number((paid[0] as { value?: number } | undefined)?.value ?? 0);
   const allowance = FREE_INVOICES_PER_MONTH + paidCredits;
   return {
     period,
