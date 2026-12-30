@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getStripe } from "@/lib/payments/stripe";
-import { applyBillingRefund, ensureBillingTable, isOwnerEmail } from "@/lib/billing";
+import Stripe from "stripe"; import { getSessionBusinessId } from "@/lib/auth/session";
+function getStripe() { const key = process.env.STRIPE_SECRET_KEY; if (!key) throw new Error("Stripe not configured"); return new Stripe(key, { apiVersion: "2024-06-20" as Stripe.LatestApiVersion }); }
+import { applyBillingRefund, ensureBillingTable, isOwnerBusiness } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 
 async function requireOwner() {
-  const user = await getCurrentUser();
-  return isOwnerEmail(user?.email) ? user : null;
+  const businessId = await getSessionBusinessId();
+  return businessId && (await isOwnerBusiness(businessId)) ? businessId : null;
 }
 
 export async function GET() {
