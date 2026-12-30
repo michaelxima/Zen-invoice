@@ -46,7 +46,7 @@ export default function BillingBanner() {
   return (
     <div className="mx-auto mt-4 w-full max-w-5xl px-4">
       {notice && <p className="mb-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{notice}</p>}
-      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${usage.requiresPayment ? "border-amber-500/50 bg-amber-500/10" : "border-slate-800 bg-slate-900/60"}`} role={usage.exempt ? null : usage.requiresPayment ? "alert" : undefined}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${usage.requiresPayment ? "border-amber-500/50 bg-amber-500/10" : "border-slate-800 bg-slate-900/60"}`} role={usage.requiresPayment ? "alert" : undefined}>
         <p className="text-slate-200">
           {usage.exempt ? <strong>Owner account · unlimited invoices, no payment required</strong> : <><strong>{usage.used} of {usage.freePerMonth} free invoices</strong> used in {usage.period}</>}
           {usage.paidCredits > 0 && <> · {usage.paidCredits} paid extra credit{usage.paidCredits === 1 ? "" : "s"}</>}

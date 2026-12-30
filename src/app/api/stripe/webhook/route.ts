@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  if (event.type === "charge.refunded" || event.type === "refund.created" || event.type === "refund.updated") { const obj = event.data.object as Stripe.Charge & Stripe.Refund; const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id ?? null; await applyBillingRefund({ paymentIntentId: pi, refundId: obj.id, amountOre: (obj as Stripe.Charge).amount_refunded ?? obj.amount ?? 0 }); return NextResponse.json({ received: true }); } if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
+  if (event.type === "charge.refunded" || event.type === "refund.created" || event.type === "refund.updated") { const obj = event.data.object as { id: string; payment_intent?: string | { id: string } | null; amount?: number; amount_refunded?: number }; const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id ?? null; await applyBillingRefund({ paymentIntentId: pi, refundId: obj.id, amountOre: obj.amount_refunded ?? obj.amount ?? 0 }); return NextResponse.json({ received: true }); } if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return NextResponse.json({ received: true });
   }
   const session = event.data.object as Stripe.Checkout.Session;
