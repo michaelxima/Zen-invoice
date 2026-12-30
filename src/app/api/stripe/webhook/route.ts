@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
-import { invoicesQ } from "@/lib/db/queries"; import { BILLING_METADATA_TYPE, recordBillingPayment } from "@/lib/billing";
+import { invoicesQ } from "@/lib/db/queries"; import { BILLING_METADATA_TYPE, recordBillingPayment, applyBillingRefund } from "@/lib/billing";
 
 export const runtime = "nodejs";
 
@@ -30,12 +30,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
+  if (event.type === "charge.refunded" || event.type === "refund.created" || event.type === "refund.updated") { const obj = event.data.object as Stripe.Charge & Stripe.Refund; const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id ?? null; await applyBillingRefund({ paymentIntentId: pi, refundId: obj.id, amountOre: (obj as Stripe.Charge).amount_refunded ?? obj.amount ?? 0 }); return NextResponse.json({ received: true }); } if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return NextResponse.json({ received: true });
   }
   const session = event.data.object as Stripe.Checkout.Session;
   if (session.mode !== "payment" || session.payment_status !== "paid") return NextResponse.json({ received: true });
-  if (session.metadata?.type === BILLING_METADATA_TYPE) { if (session.payment_status === "paid" && session.metadata.businessId && session.metadata.period) await recordBillingPayment({ businessId: session.metadata.businessId, period: session.metadata.period, stripeSessionId: session.id, amountOre: session.amount_total ?? 1995, currency: session.currency ?? "usd" }); return NextResponse.json({ received: true, billing: true }); } const connectedAccountId = event.account;
+  if (session.metadata?.type === BILLING_METADATA_TYPE) { if (session.payment_status === "paid" && session.metadata.businessId && session.metadata.period) await recordBillingPayment({ businessId: session.metadata.businessId, period: session.metadata.period, stripeSessionId: session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null, amountOre: session.amount_total ?? 1995, currency: session.currency ?? "usd" }); return NextResponse.json({ received: true, billing: true }); } const connectedAccountId = event.account;
   const invoiceId = session.metadata?.invoiceId;
   const businessId = session.metadata?.businessId;
   if (!connectedAccountId || !invoiceId || !businessId || !session.amount_total || !session.currency) {
