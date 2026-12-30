@@ -97,9 +97,9 @@ export const invoicesQ = {
   setViewedAtByToken: (token: string, viewedAt: Date) =>
     db.update(invoices).set({ viewedAt, updatedAt: viewedAt })
       .where(and(eq(invoices.accessToken, token), isNull(invoices.viewedAt))).returning(),
-  archiveForBusiness: (id: string, businessId: string) =>
+  archiveForBusiness: async (id: string, businessId: string) => { const [existing] = await db.select().from(invoices).where(and(eq(invoices.id, id), eq(invoices.businessId, businessId))).limit(1); if (!existing) return []; if (existing.status === "draft" || existing.status === "cancelled") { return db.transaction(async (tx) => { await tx.delete(payments).where(eq(payments.invoiceId, id)); await tx.delete(auditLogs).where(eq(auditLogs.invoiceId, id)); await tx.delete(invoiceItems).where(eq(invoiceItems.invoiceId, id)); return tx.delete(invoices).where(and(eq(invoices.id, id), eq(invoices.businessId, businessId))).returning(); }); } return
     db.update(invoices).set({ status: "cancelled", updatedAt: new Date() })
-      .where(and(eq(invoices.id, id), eq(invoices.businessId, businessId), isNull(invoices.stripeCheckoutSessionId), ne(invoices.status, "paid"))).returning(),
+      .where(and(eq(invoices.id, id), eq(invoices.businessId, businessId), isNull(invoices.stripeCheckoutSessionId), ne(invoices.status, "paid"))).returning(); },
   recordStripePayment: (input: {
     invoiceId: string;
     businessId: string;
