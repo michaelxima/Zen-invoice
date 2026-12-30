@@ -58,7 +58,7 @@ describe("isGoogleSignInEnabled", () => {
   it("is on only with the explicit flag and both credentials", () => {
     expect(isGoogleSignInEnabled({ ...creds, GOOGLE_SIGNIN_ENABLED: "1" })).toBe(true);
     expect(isGoogleSignInEnabled({ GOOGLE_SIGNIN_ENABLED: "1", GOOGLE_CLIENT_ID: "id" })).toBe(false);
-    expect(isGoogleSignInEnabled({ ...creds, GOOGLE_SIGNIN_ENABLED: "true" })).toBe(false);
+    expect(isGoogleSignInEnabled({ ...creds, GOOGLE_SIGNIN_ENABLED: "true" })).toBe(true);
     expect(isGoogleSignInEnabled({ GOOGLE_SIGNIN_ENABLED: "1", GOOGLE_CLIENT_ID: " ", GOOGLE_CLIENT_SECRET: "secret" })).toBe(false);
   });
 });

@@ -34,7 +34,7 @@ export function checkStoredSession(
 
 /** Google sign-in stays off unless explicitly enabled AND configured. Release scope v1: off. */
 export function isGoogleSignInEnabled(env: Record<string, string | undefined>): boolean {
-  return env.GOOGLE_SIGNIN_ENABLED === "1" && Boolean(env.GOOGLE_CLIENT_ID?.trim()) && Boolean(env.GOOGLE_CLIENT_SECRET?.trim());
+  return ["1", "true"].includes((env.GOOGLE_SIGNIN_ENABLED || "").toLowerCase()) && Boolean(env.GOOGLE_CLIENT_ID?.trim()) && Boolean(env.GOOGLE_CLIENT_SECRET?.trim());
 }
 
 export type GoogleSignInRejection = "missing_identity" | "email_unverified" | "not_linked";
