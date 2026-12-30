@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   }
   const session = event.data.object as Stripe.Checkout.Session;
   if (session.mode !== "payment" || session.payment_status !== "paid") return NextResponse.json({ received: true });
-  if (session.metadata?.type === BILLING_METADATA_TYPE) { if (session.payment_status === "paid" && session.metadata.businessId && session.metadata.period) await recordBillingPayment({ businessId: session.metadata.businessId, period: session.metadata.period, stripeSessionId: session.id, amountOre: session.amount_total ?? 1995, currency: session.currency ?? "sek" }); return NextResponse.json({ received: true, billing: true }); } const connectedAccountId = event.account;
+  if (session.metadata?.type === BILLING_METADATA_TYPE) { if (session.payment_status === "paid" && session.metadata.businessId && session.metadata.period) await recordBillingPayment({ businessId: session.metadata.businessId, period: session.metadata.period, stripeSessionId: session.id, amountOre: session.amount_total ?? 1995, currency: session.currency ?? "usd" }); return NextResponse.json({ received: true, billing: true }); } const connectedAccountId = event.account;
   const invoiceId = session.metadata?.invoiceId;
   const businessId = session.metadata?.businessId;
   if (!connectedAccountId || !invoiceId || !businessId || !session.amount_total || !session.currency) {
