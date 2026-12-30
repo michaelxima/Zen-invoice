@@ -24,7 +24,7 @@ import {
 import { getClients } from "@/lib/actions/clients";
 import { createInvoice } from "@/lib/actions/invoices";
 import { getBusinessSettings } from "@/lib/actions/settings";
-import { calculateInvoiceTotals } from "@/lib/calculator";
+import { calculateInvoiceTotals } from "@/lib/calculator"; import { INVOICE_TEMPLATES, INVOICE_TEMPLATE_CATEGORIES, getInvoiceTemplate, withTemplateMarker } from "@/lib/invoice-templates";
 import { ClientDto } from "@/lib/types/dto";
 
 interface LineItem {
@@ -125,21 +125,21 @@ export default function NewInvoicePage() {
       templateInitialized.current = true;
       return;
     }
-    if (template === "finance") {
+    if (template.startsWith("finance")) {
       setItems([
         { id: "1", description: "Accounting Consultation", quantity: 2, unitPrice: 150 },
         { id: "2", description: "Financial Reporting", quantity: 1, unitPrice: 500 },
       ]);
       setNotes("Payment due within 30 days. Late fees may apply.");
       setTaxRate(25);
-    } else if (template === "law") {
+    } else if (template.startsWith("law")) {
       setItems([
         { id: "1", description: "Legal Advisory Session", quantity: 3, unitPrice: 250 },
         { id: "2", description: "Contract Drafting", quantity: 1, unitPrice: 800 },
       ]);
       setNotes("Confidential. Please remit payment within 15 days.");
       setTaxRate(25);
-    } else if (template === "consulting") {
+    } else if (template.startsWith("consulting")) {
       setItems([
         { id: "1", description: "Strategy Workshop", quantity: 1, unitPrice: 1200 },
         { id: "2", description: "Implementation Support", quantity: 10, unitPrice: 95 },
@@ -254,7 +254,7 @@ export default function NewInvoicePage() {
         items,
         taxRate: Number(taxRate),
         discountRate: Number(discountRate),
-        notes,
+        notes: withTemplateMarker(notes, template),
       } as any);
 
       router.push("/invoices");
@@ -287,14 +287,14 @@ export default function NewInvoicePage() {
                   {invoiceNumber}
                 </span>
               </h1>
-              <p className="text-xs text-slate-400">Real-time side-by-side editor and PDF preview canvas</p>
+              <p className="text-xs text-slate-400">Real-time editor and PDF preview · {getInvoiceTemplate(template).name}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {isClient && (
               <PDFDownloadLink
-                document={<InvoicePdfDocument {...pdfProps} />}
+                document={<InvoicePdfDocument {...pdfProps} templateId={template} />}
                 fileName={`${invoiceNumber}.pdf`}
                 className="flex items-center gap-2 py-2 px-3.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition-colors"
               >
@@ -327,17 +327,17 @@ export default function NewInvoicePage() {
             
             {/* Template Gallery */}
             <div id="pick-a-design" className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 mb-3 scroll-mt-6">
-              <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-3">Pick a template</label>
+              <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-3">Pick a template · {INVOICE_TEMPLATES.length} designs</label><div className="text-[10px] text-slate-400 mb-3" data-testid="template-counts">{INVOICE_TEMPLATE_CATEGORIES.map((c) => c.label + ": " + INVOICE_TEMPLATES.filter((t) => t.category === c.id).length).join(" · ")}</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { id: "default", name: "Blank", desc: "Start from scratch" },
-                  { id: "finance", name: "Finance", desc: "Accounting focused" },
-                  { id: "law", name: "Law", desc: "Legal services" },
-                  { id: "consulting", name: "Consulting", desc: "Strategy & advisory" },
+                  ...INVOICE_TEMPLATES,
+                   
+                   
+                   
                 ].map(t => (
-                  <button key={t.id} onClick={()=>setTemplate(t.id)} className={`p-3 rounded-xl border text-left transition ${template===t.id ? 'bg-indigo-600/20 border-indigo-500/50' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}>
-                    <div className="text-xs font-semibold text-white">{t.name}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{t.desc}</div>
+                  <button key={t.id} aria-pressed={template === t.id} data-template-id={t.id} data-template-category={t.category} style={{ background: t.palette.bg, color: t.palette.ink, borderColor: template === t.id ? t.palette.accent : t.palette.border, borderTopWidth: t.layout === "band" ? 6 : undefined, borderLeftWidth: t.layout === "sidebar" ? 6 : undefined }} onClick={()=>{ setTemplate(t.id); setNotes(t.notes); }} className={`p-3 rounded-xl border text-left transition ${template===t.id ? 'bg-indigo-600/20 border-indigo-500/50' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}>
+                    <div className="text-xs font-semibold">{t.name}{t.premium ? " ★" : ""}</div>
+                    <div className="text-[10px] mt-0.5" style={{ color: t.palette.muted }}>{t.category} · {t.description}</div>
                   </button>
                 ))}
               </div>
@@ -584,7 +584,7 @@ export default function NewInvoicePage() {
             <div className="flex-1 bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
               {isClient ? (
                 <PDFViewer width="100%" height="100%" className="border-0 rounded-xl">
-                  <InvoicePdfDocument {...pdfProps} />
+                  <InvoicePdfDocument {...pdfProps} templateId={template} />
                 </PDFViewer>
               ) : (
                 <div className="text-xs text-slate-500 animate-pulse">Initializing Live Canvas Preview...</div>
