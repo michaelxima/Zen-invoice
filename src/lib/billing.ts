@@ -3,11 +3,11 @@ import { invoices } from "@/db/schema";
 import { and, count, eq, gte, lt, sql } from "drizzle-orm";
 
 /** Pricing: 5 free invoices per business per calendar month (Europe/Stockholm),
- * then SEK 19.95 per additional invoice. Each paid checkout grants one
+ * then USD 19.95 per additional invoice. Each paid checkout grants one
  * extra-invoice credit for that month; credits do not roll over. */
 export const FREE_INVOICES_PER_MONTH = 5;
-export const EXTRA_INVOICE_PRICE_ORE = 1995; // SEK 19.95
-export const BILLING_CURRENCY = "sek";
+export const EXTRA_INVOICE_PRICE_ORE = 1995; // USD 19.95
+export const BILLING_CURRENCY = "usd";
 export const BILLING_METADATA_TYPE = "zen_invoice_extra_invoice";
 
 export function billingPeriod(now = new Date()) {
@@ -29,11 +29,11 @@ export function ensureBillingTable() {
   ensured ??= (async () => {
     await db.execute(sql`CREATE TABLE IF NOT EXISTS billing_payments (
       id text PRIMARY KEY,
-      business_id text NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+      business_id uuid NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
       period text NOT NULL,
       stripe_session_id text NOT NULL UNIQUE,
       amount_ore integer NOT NULL,
-      currency text NOT NULL DEFAULT 'sek',
+      currency text NOT NULL DEFAULT 'usd',
       status text NOT NULL DEFAULT 'paid',
       created_at timestamptz NOT NULL DEFAULT now()
     )`);
@@ -60,7 +60,7 @@ export async function getBillingUsage(businessId: string) {
     remaining: Math.max(0, allowance - used),
     requiresPayment: used >= allowance,
     priceOre: EXTRA_INVOICE_PRICE_ORE,
-    priceLabel: "SEK 19.95",
+    priceLabel: "USD 19.95",
     currency: BILLING_CURRENCY,
     resetsAt: end.toISOString(),
   };
