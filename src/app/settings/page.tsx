@@ -111,7 +111,7 @@ export default function SettingsPage() {
 
         {loading ? <p className="text-sm text-slate-400">Loading business settings…</p> : settings && (
           <div className="space-y-6">
-            <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <form id="business-profile" onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
               <h2 className="font-semibold">Business profile</h2>
               <label className="block text-sm">Business name
                 <input required maxLength={160} value={settings.name} onChange={(event) => updateField("name", event.target.value)} className="mt-1 w-full bg-slate-800 rounded-lg px-3 py-2" />
@@ -137,7 +137,7 @@ export default function SettingsPage() {
             </form>
 
             <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
-              <h2 className="font-semibold">Invoice payments</h2>
+              <h2 id="payment-gateway" className="font-semibold scroll-mt-6">Invoice payments</h2>
               <p className="text-sm text-slate-400">Connect the Stripe account that should receive card payments for your invoices. Invoice Claw will not mark an invoice paid until Stripe confirms payment through a signed webhook.</p>
               <p className="text-sm">Status: <strong>{settings.stripeConnected ? "Connected" : "Not connected"}</strong></p>
               {settings.stripeConnectAvailable ? (
