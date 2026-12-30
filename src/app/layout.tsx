@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Shortcuts from "./shortcuts";
+import Shortcuts from "./shortcuts";import BillingBanner from "@/components/BillingBanner";
 
 export const metadata: Metadata = {
   title: {
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="theme-color" content="#0f172a" />
       </head>
       <body className="min-h-full flex flex-col">
-        <Shortcuts />
+        <Shortcuts /><BillingBanner />
         {children}
       </body>
     </html>

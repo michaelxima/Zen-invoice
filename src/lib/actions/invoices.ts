@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { InvoiceDto, LineItemDto, InvoiceCommentDto, InvoiceAuditLogDto } from "@/lib/types/dto";
 import { calculateInvoiceTotals } from "../calculator";
 import { roundCurrencyAmount } from "../money";
-import { getSessionBusinessId } from "../auth/session";
+import { getSessionBusinessId } from "../auth/session"; import { getBillingUsage } from "../billing";
 import { invoicesQ, auditQ, clientsQ, businessesQ, dashboardMetricsQ } from "../db/queries";
 import { enforceRateLimit, getRequestRateLimitKey } from "../security/rate-limit";
 import { sendInvoiceEmail, getPublicOrigin } from "../email/send-invoice";
@@ -135,8 +135,7 @@ export async function logInvoiceDownload(token: string): Promise<InvoiceDto | nu
 export async function createInvoice(rawInput: CreateInvoiceInput): Promise<InvoiceDto> {
   const input = CreateInvoiceSchema.parse(rawInput);
   const businessId = await getSessionBusinessId();
-  const [client] = await clientsQ.findByIdForBusiness(input.clientId, businessId);
-  if (!client) throw new Error("Client not found in this business");
+  const usage = await getBillingUsage(businessId); if (usage.requiresPayment) throw new Error(`Free monthly limit reached (${usage.used} invoices in ${usage.period}). Pay USD 19.95 for the next invoice using the billing banner above.`); const [client] = await clientsQ.findByIdForBusiness(input.clientId, businessId); if (!client) throw new Error("Client not found in this business");
   const issueDate = new Date(`${input.issueDate}T00:00:00.000Z`);
   const dueDate = new Date(`${input.dueDate}T00:00:00.000Z`);
   if (!Number.isFinite(issueDate.getTime()) || !Number.isFinite(dueDate.getTime()) || dueDate < issueDate) {
