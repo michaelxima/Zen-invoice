@@ -326,7 +326,7 @@ export default function NewInvoicePage() {
           <div className="lg:col-span-6 xl:col-span-7 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 overflow-y-auto space-y-6">
             
             {/* Template Gallery */}
-            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 mb-3">
+            <div id="pick-a-design" className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 mb-3 scroll-mt-6">
               <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-3">Pick a template</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
