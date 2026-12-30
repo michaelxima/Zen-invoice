@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     if (session.payment_status !== "paid" || meta.type !== BILLING_METADATA_TYPE || meta.businessId !== businessId) {
       return NextResponse.json({ error: "Payment not confirmed" }, { status: 400 });
     }
-    await recordBillingPayment({ businessId, period: meta.period, stripeSessionId: session.id, amountOre: session.amount_total ?? EXTRA_INVOICE_PRICE_ORE, currency: session.currency ?? BILLING_CURRENCY });
+    await recordBillingPayment({ businessId, period: meta.period, stripeSessionId: session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null, amountOre: session.amount_total ?? EXTRA_INVOICE_PRICE_ORE, currency: session.currency ?? BILLING_CURRENCY });
     return NextResponse.json({ ok: true, usage: await getBillingUsage(businessId) });
   }
 

@@ -150,7 +150,7 @@ export interface PdfInvoiceProps {
   currency: string;
   businessName: string;
   businessEmail: string;
-  businessAddress: string;
+  businessAddress?: string; businessTaxId?: string; businessOrgNumber?: string; clientTaxId?: string;
   clientName: string;
   clientEmail: string;
   clientAddress: string;
@@ -167,7 +167,7 @@ export function InvoicePdfDocument({
   currency,
   businessName,
   businessEmail,
-  businessAddress,
+  businessAddress, businessTaxId, businessOrgNumber, clientTaxId,
   clientName,
   clientEmail,
   clientAddress,
@@ -217,14 +217,14 @@ export function InvoicePdfDocument({
             <Text style={styles.blockTitle}>Billed From</Text>
             <Text style={styles.businessName}>{businessName || "Your Business Name"}</Text>
             <Text style={styles.metaText}>{businessEmail}</Text>
-            <Text style={styles.metaText}>{businessAddress}</Text>
+            <Text style={styles.metaText}>{businessAddress}</Text> {businessOrgNumber ? <Text style={styles.metaText}>Org. no: {businessOrgNumber}</Text> : null} {businessTaxId ? <Text style={styles.metaText}>VAT/Tax ID: {businessTaxId}</Text> : null}
           </View>
 
           <View style={styles.block}>
             <Text style={styles.blockTitle}>Billed To</Text>
             <Text style={styles.clientName}>{clientName || "Client Name"}</Text>
             <Text style={styles.metaText}>{clientEmail}</Text>
-            <Text style={styles.metaText}>{clientAddress}</Text>
+            <Text style={styles.metaText}>{clientAddress}</Text> {clientTaxId ? <Text style={styles.metaText}>VAT/Tax ID: {clientTaxId}</Text> : null}
           </View>
         </View>
 

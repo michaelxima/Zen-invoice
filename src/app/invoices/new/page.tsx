@@ -54,7 +54,7 @@ export default function NewInvoicePage() {
         setAvailableClients(clients);
         setBusinessName((current) => current || settings.name);
         setBusinessEmail((current) => current || settings.email);
-        setBusinessAddress((current) => current || settings.address);
+        setBusinessAddress((current) => current || settings.address); setBusinessTaxId((current) => current || settings.taxId || "");
         if (!hasAIPrefill && isInvoiceCurrency(settings.currency)) setCurrency(settings.currency);
       } catch (error) {
         console.error("Failed to load invoice defaults:", error);
@@ -112,7 +112,7 @@ export default function NewInvoicePage() {
 
   const [businessName, setBusinessName] = useState("");
   const [businessEmail, setBusinessEmail] = useState("");
-  const [businessAddress, setBusinessAddress] = useState("");
+  const [businessAddress, setBusinessAddress] = useState(""); const [businessTaxId, setBusinessTaxId] = useState("");
 
   const [items, setItems] = useState<LineItem[]>([
     { id: "1", description: "", quantity: 1, unitPrice: 0 },
@@ -208,7 +208,7 @@ export default function NewInvoicePage() {
     currency,
     businessName,
     businessEmail,
-    businessAddress,
+    businessAddress, businessTaxId,
     clientName,
     clientEmail,
     clientAddress,
