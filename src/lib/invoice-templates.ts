@@ -71,5 +71,5 @@ export function templateIdFromNotes(notes?: string | null): string | undefined {
 }
 INVOICE_TEMPLATES.push(t("blank-svensk-faktura","blank","Svensk Faktura","Scandinavian format: FAKTURA, Org.nr, VAT-nr, Bankgiro/Plusgiro/IBAN, OCR, F-skatt.","Betalningsvillkor 30 dagar netto. Ange fakturanummer/OCR vid betalning. Dröjsmålsränta enligt räntelagen. Godkänd för F-skatt.","ledger","Helvetica",P("#ffffff","#f4f7fa","#17324f","#1f6f9f","#5b7186","#c9d6e2")));
 
-function P(bg: string, surface: string, ink: string, accent: string, muted: string, line: string) { return { bg, surface, ink, accent, muted, line }; }
+function P(bg: string, surface: string, ink: string, accent: string, muted: string, line: string) { return { bg, surface, ink, accent, muted, border: line }; }
 
