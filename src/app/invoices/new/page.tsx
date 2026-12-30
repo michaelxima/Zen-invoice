@@ -254,7 +254,7 @@ export default function NewInvoicePage() {
         items,
         taxRate: Number(taxRate),
         discountRate: Number(discountRate),
-        notes,
+        notes: withTemplateMarker(notes, template),
       } as any);
 
       router.push("/invoices");
