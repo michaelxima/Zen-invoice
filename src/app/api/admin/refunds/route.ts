@@ -1,22 +1,22 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { getSession } from "@/lib/auth/session";
-import { getStripe } from "@/lib/stripe";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getStripe } from "@/lib/payments/stripe";
 import { applyBillingRefund, ensureBillingTable, isOwnerEmail } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 
 async function requireOwner() {
-  const session = await getSession();
-  return isOwnerEmail(session?.user?.email) ? session : null;
+  const user = await getCurrentUser();
+  return isOwnerEmail(user?.email) ? user : null;
 }
 
 export async function GET() {
   if (!(await requireOwner())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   await ensureBillingTable();
   const result = await db.execute(sql`SELECT id, business_id, period, stripe_session_id, stripe_payment_intent_id, amount_ore, currency, status, refund_id, refunded_amount_ore, refunded_at, created_at FROM billing_payments ORDER BY created_at DESC LIMIT 100`);
-  return NextResponse.json({ payments: result.rows ?? result });
+  return NextResponse.json({ payments: result });
 }
 
 export async function POST(request: Request) {
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   let pi = typeof body.paymentIntentId === "string" ? body.paymentIntentId : null;
   if (!pi && sessionId) {
     const rows = await db.execute(sql`SELECT stripe_payment_intent_id FROM billing_payments WHERE stripe_session_id = ${sessionId} LIMIT 1`);
-    const row = (rows.rows ?? rows)[0] as { stripe_payment_intent_id?: string } | undefined;
+    const row = rows[0] as { stripe_payment_intent_id?: string } | undefined;
     pi = row?.stripe_payment_intent_id ?? null;
     if (!pi) {
       const session = await getStripe().checkout.sessions.retrieve(sessionId);
