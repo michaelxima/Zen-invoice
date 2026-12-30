@@ -33,7 +33,7 @@ export default function InvoicesListPage() {
   const [invoices, setInvoices] = useState<InvoiceDto[]>([]);
   const [search, setSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("All");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [sendingInvoiceId, setSendingInvoiceId] = useState<string | null>(null);
   const [sendError, setSendError] = useState("");
@@ -67,7 +67,7 @@ export default function InvoicesListPage() {
   }, [search, selectedStatus]);
 
   const handleDelete = async (id: string) => {
-    if (confirm("Cancel and archive this invoice? Financial history will be retained.")) {
+    if (confirmDeleteId !== id) { setConfirmDeleteId(id); return; } setConfirmDeleteId(null); if (true) {
       try {
         await deleteInvoice(id);
         loadInvoices();
@@ -387,7 +387,7 @@ export default function InvoicesListPage() {
                           <button
                             onClick={() => handleDelete(inv.id)}
                             className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-rose-500"
-                            title="Cancel and archive invoice"
+                            title={confirmDeleteId === inv.id ? "Click again to confirm cancel and archive" : "Cancel and archive invoice"}
                             aria-label={`Cancel and archive invoice ${inv.invoiceNumber}`}
                           >
                             <Trash2 size={16} />

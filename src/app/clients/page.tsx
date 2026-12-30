@@ -29,7 +29,7 @@ export default function ClientsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<ClientDto | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -94,7 +94,7 @@ export default function ClientsPage() {
   };
 
   const handleDeleteClient = async (id: string) => {
-    if (confirm("Are you sure you want to delete this client?")) {
+    if (confirmDeleteId !== id) { setConfirmDeleteId(id); return; } setConfirmDeleteId(null); if (true) {
       try {
         await deleteClient(id);
         loadClients();
