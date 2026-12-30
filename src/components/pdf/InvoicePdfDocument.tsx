@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { getInvoiceTemplate, stripTemplateMarker, templateIdFromNotes } from "@/lib/invoice-templates";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
@@ -156,7 +157,7 @@ export interface PdfInvoiceProps {
   items: PdfInvoiceItem[];
   taxRate: number;
   discountRate: number;
-  notes?: string;
+  notes?: string;  templateId?: string;
 }
 
 export function InvoicePdfDocument({
@@ -173,7 +174,7 @@ export function InvoicePdfDocument({
   items,
   taxRate,
   discountRate,
-  notes,
+  notes, templateId,
 }: PdfInvoiceProps) {
   const getSymbol = (curr: string) => {
     switch (curr) {
@@ -184,7 +185,7 @@ export function InvoicePdfDocument({
     }
   };
 
-  const symbol = getSymbol(currency);
+  const symbol = getSymbol(currency); const tpl = getInvoiceTemplate(templateId ?? templateIdFromNotes(notes)); const p = tpl.palette; const cleanNotes = stripTemplateMarker(notes);
 
   const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
   const discountAmount = subtotal * (discountRate / 100);
@@ -194,11 +195,11 @@ export function InvoicePdfDocument({
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={[styles.page, { backgroundColor: p.bg, color: p.ink, fontFamily: tpl.fontFamily, borderTopWidth: tpl.layout === "band" ? 18 : tpl.layout === "sidebar" ? 0 : 6, borderTopColor: p.accent, borderLeftWidth: tpl.layout === "sidebar" ? 18 : 0, borderLeftColor: p.accent }]}>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { backgroundColor: tpl.layout === "minimal" ? "transparent" : p.surface, borderBottomColor: p.accent, borderBottomWidth: tpl.layout === "ledger" ? 2 : 1, padding: tpl.layout === "minimal" ? 0 : 14, borderRadius: tpl.layout === "ledger" ? 0 : 8 }]}>
           <View>
-            <Text style={styles.title}>INVOICE</Text>
+            <Text style={[styles.title, { color: p.accent, fontFamily: tpl.fontFamily }]}>INVOICE</Text>
             <Text style={{ fontSize: 9, color: "#64748b", marginTop: 4 }}>
               #{invoiceNumber || "INV-0001"}
             </Text>
@@ -229,7 +230,7 @@ export function InvoicePdfDocument({
 
         {/* Line Items Table */}
         <View style={styles.table}>
-          <View style={styles.tableHeader}>
+          <View style={[styles.tableHeader, { backgroundColor: p.surface, borderBottomColor: p.accent, borderBottomWidth: 2 }]}>
             <Text style={styles.colDesc}>Item Description</Text>
             <Text style={styles.colQty}>Qty</Text>
             <Text style={styles.colPrice}>Unit Price</Text>
@@ -271,18 +272,18 @@ export function InvoicePdfDocument({
               </View>
             )}
 
-            <View style={styles.grandTotalRow}>
-              <Text style={styles.grandTotalText}>Total Due:</Text>
-              <Text style={styles.grandTotalText}>{symbol}{total.toFixed(2)}</Text>
+            <View style={[styles.grandTotalRow, { backgroundColor: p.surface, borderTopColor: p.accent }]}>
+              <Text style={[styles.grandTotalText, { color: p.accent }]}>Total Due:</Text>
+              <Text style={[styles.grandTotalText, { color: p.accent }]}>{symbol}{total.toFixed(2)}</Text>
             </View>
           </View>
         </View>
 
         {/* Notes & Payment Terms */}
-        {notes && (
-          <View style={styles.notesSection}>
+        {cleanNotes && (
+          <View style={[styles.notesSection, { backgroundColor: p.surface, borderColor: p.border }]}>
             <Text style={styles.notesTitle}>Notes & Payment Terms</Text>
-            <Text style={styles.notesText}>{notes}</Text>
+            <Text style={styles.notesText}>{cleanNotes}</Text>
           </View>
         )}
       </Page>

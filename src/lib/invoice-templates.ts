@@ -28,7 +28,7 @@ const lawNotes = "Professional services rendered. Payment due within 30 days. Pr
 const consultingNotes = "Thank you for your business. Payment due within 14 days.";
 
 export const INVOICE_TEMPLATES: InvoiceTemplate[] = [
-  t("blank", "blank", "Blank", "Start from scratch", "", "classic", "Helvetica", { bg: "#ffffff", surface: "#f9fafb", ink: "#111827", accent: "#111827", muted: "#6b7280", border: "#e5e7eb" }, false),
+  t("default", "blank", "Blank", "Start from scratch", "", "classic", "Helvetica", { bg: "#ffffff", surface: "#f9fafb", ink: "#111827", accent: "#111827", muted: "#6b7280", border: "#e5e7eb" }, false),
   t("finance", "finance", "Finance", "Net-14 terms, interest note", financeNotes, "classic", "Helvetica", { bg: "#ffffff", surface: "#ecfdf5", ink: "#064e3b", accent: "#059669", muted: "#52796f", border: "#a7f3d0" }, false),
   t("law", "law", "Law", "Net-30, confidential", lawNotes, "classic", "Times-Roman", { bg: "#ffffff", surface: "#eff6ff", ink: "#172554", accent: "#1d4ed8", muted: "#64748b", border: "#bfdbfe" }, false),
   t("consulting", "consulting", "Consulting", "Net-14, friendly note", consultingNotes, "classic", "Helvetica", { bg: "#ffffff", surface: "#f5f3ff", ink: "#2e1065", accent: "#7c3aed", muted: "#6d6a8a", border: "#ddd6fe" }, false),
