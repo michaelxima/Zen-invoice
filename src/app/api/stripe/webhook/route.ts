@@ -1,14 +1,14 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
-import { invoicesQ } from "@/lib/db/queries";
+import { invoicesQ } from "@/lib/db/queries"; import { BILLING_METADATA_TYPE, recordBillingPayment } from "@/lib/billing";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const webhookSecrets = ([process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_BILLING_WEBHOOK_SECRET].filter(Boolean)) as string[];
   const signature = request.headers.get("stripe-signature");
-  if (!secretKey || !webhookSecret) return NextResponse.json({ error: "Stripe webhook is not configured" }, { status: 503 });
+  if (!secretKey || webhookSecrets.length === 0) return NextResponse.json({ error: "Stripe webhook is not configured" }, { status: 503 });
   const keyIsLive = secretKey.startsWith("sk_live_") || secretKey.startsWith("rk_live_");
   const keyIsTest = secretKey.startsWith("sk_test_") || secretKey.startsWith("rk_test_");
   if (!keyIsLive && !keyIsTest) return NextResponse.json({ error: "Stripe API key mode is not recognized" }, { status: 503 });
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   try {
     const payload = await request.text();
     const stripe = new Stripe(secretKey, { apiVersion: "2025-07-30.acacia" as Stripe.LatestApiVersion });
-    event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+    let lastError: unknown; for (const secret of webhookSecrets) { try { event = stripe.webhooks.constructEvent(payload, signature, secret); lastError = null; break; } catch (err) { lastError = err; } } if (lastError) throw lastError;
   } catch {
     return NextResponse.json({ error: "Invalid Stripe signature" }, { status: 400 });
   }
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   }
   const session = event.data.object as Stripe.Checkout.Session;
   if (session.mode !== "payment" || session.payment_status !== "paid") return NextResponse.json({ received: true });
-  const connectedAccountId = event.account;
+  if (session.metadata?.type === BILLING_METADATA_TYPE) { if (session.payment_status === "paid" && session.metadata.businessId && session.metadata.period) await recordBillingPayment({ businessId: session.metadata.businessId, period: session.metadata.period, stripeSessionId: session.id, amountOre: session.amount_total ?? 1995, currency: session.currency ?? "sek" }); return NextResponse.json({ received: true, billing: true }); } const connectedAccountId = event.account;
   const invoiceId = session.metadata?.invoiceId;
   const businessId = session.metadata?.businessId;
   if (!connectedAccountId || !invoiceId || !businessId || !session.amount_total || !session.currency) {
