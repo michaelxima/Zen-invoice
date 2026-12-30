@@ -1,4 +1,4 @@
-"use client";
+"use client"; import { INVOICE_LANGUAGES, getInvoiceLabels } from "@/lib/invoice-i18n";
 
 export const dynamic = 'force-dynamic';
 
@@ -103,7 +103,7 @@ export default function NewInvoicePage() {
   const [dueDate, setDueDate] = useState(defaultDueDate.toISOString().split("T")[0]);
 
   const [currency, setCurrency] = useState<InvoiceCurrency>("USD");
-  const status = "Draft" as const;
+  const status = "Draft" as const; const [invoiceLanguage, setInvoiceLanguage] = useState("en"); const [invoiceNote, setInvoiceNote] = useState(""); const L = getInvoiceLabels(invoiceLanguage); const noteLen = invoiceNote.trim().length; const noteInvalid = noteLen > 0 && (noteLen < 200 || noteLen > 300);
 
   const [selectedClientId, setSelectedClientId] = useState("");
   const [clientName, setClientName] = useState("");
@@ -214,12 +214,11 @@ export default function NewInvoicePage() {
     clientAddress,
     items,
     taxRate: Number(taxRate),
-    discountRate: Number(discountRate),
-    notes
+    discountRate: Number(discountRate), language: invoiceLanguage, notes: [notes, invoiceNote.trim()].filter(Boolean).join(" / ")
   };
 
   const handleSaveInvoice = async () => {
-    if (!clientName || !clientEmail) {
+    if (noteInvalid) { alert("Note must be empty or 200–300 characters."); return; } if (!clientName || !clientEmail) {
       alert("Please provide client name and email.");
       return;
     }
@@ -253,8 +252,7 @@ export default function NewInvoicePage() {
         status,
         items,
         taxRate: Number(taxRate),
-        discountRate: Number(discountRate),
-        notes: withTemplateMarker(notes, template),
+        discountRate: Number(discountRate), language: invoiceLanguage, notes: [notes, invoiceNote.trim()].filter(Boolean).join(" / "): withTemplateMarker(notes, template),
       } as any);
 
       router.push("/invoices");
@@ -282,7 +280,7 @@ export default function NewInvoicePage() {
             </Link>
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                <span>Create Invoice</span>
+                <span>{L.create}</span>
                 <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                   {invoiceNumber}
                 </span>
@@ -523,10 +521,10 @@ export default function NewInvoicePage() {
               </div>
             </div>
 
-            {/* Calculations & Notes */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.language}</label><select aria-label={L.language} value={invoiceLanguage} onChange={(e)=>setInvoiceLanguage(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">{INVOICE_LANGUAGES.map((l)=>(<option key={l.code} value={l.code}>{l.name}</option>))}</select></div><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.note} (200–300)</label><textarea aria-label={L.note} rows={3} maxLength={300} value={invoiceNote} onChange={(e)=>setInvoiceNote(e.target.value)} placeholder="Optional — leave empty to hide" className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300" /><div className={noteInvalid?"text-xs text-red-400":"text-xs text-slate-500"}>{noteLen}/300 {L.characters}{noteInvalid?" — 0 or 200–300":""}</div></div></div>{/* Calculations & Notes */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Notes & Terms</label>
+                <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.notes}</label>
                 <textarea 
                   rows={3}
                   value={notes}
@@ -537,7 +535,7 @@ export default function NewInvoicePage() {
 
               <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2 text-xs">
                 <div className="flex justify-between text-slate-400">
-                  <span>Subtotal:</span>
+                  <span>{L.subtotal}:</span>
                   <span className="font-mono font-semibold text-white">{symbol}{subtotal.toFixed(currency === "JPY" ? 0 : 2)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-400">
