@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type Usage = { used: number; freePerMonth: number; paidCredits: number; remaining: number; requiresPayment: boolean; priceLabel: string; period: string; stripeConfigured: boolean };
+type Usage = { used: number; freePerMonth: number; paidCredits: number; remaining: number; requiresPayment: boolean; exempt?: boolean; unlimited?: boolean; priceLabel: string; period: string; stripeConfigured: boolean };
 
 const SHOW_ON = [/^\/dashboard/, /^\/invoices/, /^\/settings/];
 
@@ -48,13 +48,13 @@ export default function BillingBanner() {
       {notice && <p className="mb-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{notice}</p>}
       <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${usage.requiresPayment ? "border-amber-500/50 bg-amber-500/10" : "border-slate-800 bg-slate-900/60"}`} role={usage.requiresPayment ? "alert" : undefined}>
         <p className="text-slate-200">
-          <strong>{usage.used} of {usage.freePerMonth} free invoices</strong> used in {usage.period}
+          {usage.exempt ? <strong>Owner account · unlimited invoices, no payment required</strong> : <><strong>{usage.used} of {usage.freePerMonth} free invoices</strong> used in {usage.period}</>}
           {usage.paidCredits > 0 && <> · {usage.paidCredits} paid extra credit{usage.paidCredits === 1 ? "" : "s"}</>}
-          {usage.requiresPayment
+          {usage.exempt ? null : usage.requiresPayment
             ? <> — free limit reached. Your next invoice costs <strong>{usage.priceLabel}</strong> (per extra invoice, resets monthly).</>
             : <> · {usage.remaining} remaining this month, then {usage.priceLabel} per extra invoice.</>}
         </p>
-        {usage.requiresPayment && (
+        {usage.exempt ? null : usage.requiresPayment && (
           <button onClick={pay} disabled={busy} className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 disabled:opacity-60">
             {busy ? "Opening Stripe…" : `Pay ${usage.priceLabel} for next invoice`}
           </button>
