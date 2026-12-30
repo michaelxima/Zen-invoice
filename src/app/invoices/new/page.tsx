@@ -252,7 +252,7 @@ export default function NewInvoicePage() {
         status,
         items,
         taxRate: Number(taxRate),
-        discountRate: Number(discountRate), language: invoiceLanguage, notes: [notes, invoiceNote.trim()].filter(Boolean).join(" / "): withTemplateMarker(notes, template),
+        discountRate: Number(discountRate), language: invoiceLanguage, notes: withTemplateMarker([notes, invoiceNote.trim()].filter(Boolean).join(" / "), template) + " [zen-lang:" + invoiceLanguage + "]",
       } as any);
 
       router.push("/invoices");
