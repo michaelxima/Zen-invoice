@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       price_data: {
         currency: BILLING_CURRENCY,
         unit_amount: EXTRA_INVOICE_PRICE_ORE,
-        product_data: { name: "Zen-Invoice extra invoice", description: `One additional invoice for ${usage.period}. First 5 invoices each month are free; extra invoices are SEK 19.95 each.` },
+        product_data: { name: "Zen-Invoice extra invoice", description: `One additional invoice for ${usage.period}. First 5 invoices each month are free; extra invoices are USD 19.95 each.` },
       },
     }],
     metadata: { type: BILLING_METADATA_TYPE, businessId, period: usage.period },
