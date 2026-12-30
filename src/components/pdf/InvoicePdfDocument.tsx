@@ -147,7 +147,7 @@ export interface PdfInvoiceProps {
   invoiceNumber: string;
   issueDate: string;
   dueDate: string;
-  currency: string;
+  {sv ? "Valuta:" : "Currency:"} string;
   businessName: string;
   businessEmail: string;
   businessAddress?: string; businessTaxId?: string; businessOrgNumber?: string; clientTaxId?: string;
@@ -191,7 +191,7 @@ export function InvoicePdfDocument({
   const discountAmount = subtotal * (discountRate / 100);
   const taxableAmount = subtotal - discountAmount;
   const taxAmount = taxableAmount * (taxRate / 100);
-  const total = taxableAmount + taxAmount;
+  const total = taxableAmount + taxAmount; const sv = template.id.includes("svensk") || ["SEK","NOK","DKK","ISK"].includes(currency.toUpperCase()) || /^(SE|NO|DK|FI|IS)/i.test(businessTaxId || "") || /^(SE|NO|DK|FI|IS)/i.test(clientTaxId || "");
 
   return (
     <Document>
@@ -199,42 +199,42 @@ export function InvoicePdfDocument({
         {/* Header */}
         <View style={[styles.header, { backgroundColor: tpl.layout === "minimal" ? "transparent" : p.surface, borderBottomColor: p.accent, borderBottomWidth: tpl.layout === "ledger" ? 2 : 1, padding: tpl.layout === "minimal" ? 0 : 14, borderRadius: tpl.layout === "ledger" ? 0 : 8 }]}>
           <View>
-            <Text style={[styles.title, { color: p.accent, fontFamily: tpl.fontFamily }]}>INVOICE</Text>
+            <Text style={[styles.title, { color: p.accent, fontFamily: tpl.fontFamily }]}>{sv ? "FAKTURA" : "INVOICE"}</Text>
             <Text style={{ fontSize: 9, color: "#64748b", marginTop: 4 }}>
               #{invoiceNumber || "INV-0001"}
             </Text>
           </View>
           <View style={styles.invoiceMeta}>
-            <Text style={styles.metaText}>Issue Date: <Text style={styles.metaBold}>{issueDate}</Text></Text>
-            <Text style={styles.metaText}>Due Date: <Text style={styles.metaBold}>{dueDate}</Text></Text>
-            <Text style={styles.metaText}>Currency: <Text style={styles.metaBold}>{currency}</Text></Text>
+            <Text style={styles.metaText}>{sv ? "Fakturadatum:" : "Issue Date:"} <Text style={styles.metaBold}>{issueDate}</Text></Text>
+            <Text style={styles.metaText}>{sv ? "Förfallodatum:" : "Due Date:"} <Text style={styles.metaBold}>{dueDate}</Text></Text>
+            <Text style={styles.metaText}>{sv ? "Valuta:" : "Currency:"} <Text style={styles.metaBold}>{currency}</Text></Text>
           </View>
         </View>
 
         {/* Business & Client Billing Info */}
         <View style={styles.billingSection}>
           <View style={styles.block}>
-            <Text style={styles.blockTitle}>Billed From</Text>
+            <Text style={styles.blockTitle}>{sv ? "Avsändare" : "Billed From"}</Text>
             <Text style={styles.businessName}>{businessName || "Your Business Name"}</Text>
             <Text style={styles.metaText}>{businessEmail}</Text>
-            <Text style={styles.metaText}>{businessAddress}</Text> {businessOrgNumber ? <Text style={styles.metaText}>Org. no: {businessOrgNumber}</Text> : null} {businessTaxId ? <Text style={styles.metaText}>VAT/Tax ID: {businessTaxId}</Text> : null}
+            <Text style={styles.metaText}>{businessAddress}</Text> {businessOrgNumber ? <Text style={styles.metaText}>{sv ? "Org.nr:" : "Org. no:"} {businessOrgNumber}</Text> : null} {businessTaxId ? <Text style={styles.metaText}>{sv ? "VAT-nr:" : "VAT/Tax ID:"} {businessTaxId}</Text> : null}
           </View>
 
           <View style={styles.block}>
-            <Text style={styles.blockTitle}>Billed To</Text>
+            <Text style={styles.blockTitle}>{sv ? "FAKTURAMOTTAGARE" : "Billed To"}</Text>
             <Text style={styles.clientName}>{clientName || "Client Name"}</Text>
             <Text style={styles.metaText}>{clientEmail}</Text>
-            <Text style={styles.metaText}>{clientAddress}</Text> {clientTaxId ? <Text style={styles.metaText}>VAT/Tax ID: {clientTaxId}</Text> : null}
+            <Text style={styles.metaText}>{clientAddress}</Text> {clientTaxId ? <Text style={styles.metaText}>{sv ? "VAT-nr:" : "VAT/Tax ID:"} {clientTaxId}</Text> : null}
           </View>
         </View>
 
         {/* Line Items Table */}
         <View style={styles.table}>
           <View style={[styles.tableHeader, { backgroundColor: p.surface, borderBottomColor: p.accent, borderBottomWidth: 2 }]}>
-            <Text style={styles.colDesc}>Item Description</Text>
-            <Text style={styles.colQty}>Qty</Text>
-            <Text style={styles.colPrice}>Unit Price</Text>
-            <Text style={styles.colAmount}>Amount</Text>
+            <Text style={styles.colDesc}>{sv ? "SPECIFIKATION — Beskrivning" : "Item Description"}</Text>
+            <Text style={styles.colQty}>{sv ? "Antal" : "Qty"}</Text>
+            <Text style={styles.colPrice}>{sv ? "À-pris" : "Unit Price"}</Text>
+            <Text style={styles.colAmount}>{sv ? "Belopp" : "Amount"}</Text>
           </View>
 
           {items.map((item, idx) => {
@@ -254,39 +254,39 @@ export function InvoicePdfDocument({
         <View style={styles.totalsSection}>
           <View style={styles.totalsTable}>
             <View style={styles.totalRow}>
-              <Text style={{ color: "#64748b" }}>Subtotal:</Text>
+              <Text style={{ color: "#64748b" }}>{sv ? "Summa exkl. moms:" : "Subtotal:"}</Text>
               <Text style={{ fontWeight: "bold" }}>{symbol}{subtotal.toFixed(2)}</Text>
             </View>
 
             {discountRate > 0 && (
               <View style={styles.totalRow}>
-                <Text style={{ color: "#64748b" }}>Discount ({discountRate}%):</Text>
+                <Text style={{ color: "#64748b" }}>{sv ? "Rabatt" : "Discount"} ({discountRate}%):</Text>
                 <Text style={{ color: "#ef4444" }}>-{symbol}{discountAmount.toFixed(2)}</Text>
               </View>
             )}
 
             {taxRate > 0 && (
               <View style={styles.totalRow}>
-                <Text style={{ color: "#64748b" }}>Tax ({taxRate}%):</Text>
+                <Text style={{ color: "#64748b" }}>{sv ? "Moms" : "Tax"} ({taxRate}%):</Text>
                 <Text style={{ fontWeight: "bold" }}>+{symbol}{taxAmount.toFixed(2)}</Text>
               </View>
             )}
 
             <View style={[styles.grandTotalRow, { backgroundColor: p.surface, borderTopColor: p.accent }]}>
-              <Text style={[styles.grandTotalText, { color: p.accent }]}>Total Due:</Text>
+              <Text style={[styles.grandTotalText, { color: p.accent }]}>{sv ? "Att betala:" : "Total Due:"}</Text>
               <Text style={[styles.grandTotalText, { color: p.accent }]}>{symbol}{total.toFixed(2)}</Text>
             </View>
           </View>
         </View>
 
-        {/* Notes & Payment Terms */}
+        {/* {sv ? "BETALNINGSINFORMATION" : "Notes & Payment Terms"} */}
         {cleanNotes && (
           <View style={[styles.notesSection, { backgroundColor: p.surface, borderColor: p.border }]}>
-            <Text style={styles.notesTitle}>Notes & Payment Terms</Text>
+            <Text style={styles.notesTitle}>{sv ? "BETALNINGSINFORMATION" : "Notes & Payment Terms"}</Text>
             <Text style={styles.notesText}>{cleanNotes}</Text>
           </View>
         )}
-      </Page>
+      {sv ? (<View style={{marginTop:24,borderTopWidth:1,borderTopColor:template.palette.border,paddingTop:12}}><Text>Er referens: {clientName || "-"} · Betalningsvillkor: 30 dagar netto · OCR-referens: {invoiceNumber}</Text><Text>Bankgiro / Plusgiro / IBAN / BIC: se betalningsuppgifter i noteringar. Ange fakturanummer/OCR vid betalning.</Text><Text>Dröjsmålsränta debiteras enligt räntelagen.</Text><Text style={{marginTop:8}}>{businessName} · Org.nr: {businessOrgNumber || "-"} · VAT-nr: {businessTaxId || "-"} · Godkänd för F-skatt · Momsregistrerad</Text></View>) : null}</Page>
     </Document>
   );
 }
