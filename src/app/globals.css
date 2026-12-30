@@ -19,34 +19,97 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans);
+  transition: background-color .25s ease, color .25s ease;
 }
 
-html.white-bg body {
-  background: #ffffff !important;
-  color: #0f172a !important;
+/* Light (white-bg) mode: flip tokens first so inline var(--bg-*) surfaces
+   follow, then remap the dark slate utilities the app is built with. */
+html.white-bg {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --bg-950: #f8fafc;
+  --bg-900: #ffffff;
+  --bg-800: #f1f5f9;
+  --bg-700: #e2e8f0;
+  --border-800: #e2e8f0;
+  --border-700: #cbd5e1;
+  --text-100: #0f172a;
+  --text-200: #1e293b;
+  --text-300: #334155;
+  --text-400: #475569;
+  --text-500: #64748b;
+}
+html.white-bg body { background: #f8fafc !important; color: #0f172a !important; }
+html.white-bg ::selection { background: #c7d2fe; color: #1e1b4b; }
+
+/* Page + card surfaces (incl. opacity variants) */
+html.white-bg .bg-slate-950, html.white-bg [class*="bg-slate-950/"] { background-color: #f8fafc !important; }
+html.white-bg .bg-slate-900, html.white-bg [class*="bg-slate-900/"] { background-color: #ffffff !important; }
+html.white-bg .bg-slate-800, html.white-bg [class*="bg-slate-800/"] { background-color: #f1f5f9 !important; }
+html.white-bg .bg-slate-700, html.white-bg [class*="bg-slate-700/"] { background-color: #e2e8f0 !important; }
+html.white-bg [class*="bg-white/"] { background-color: #f1f5f9 !important; }
+html.white-bg [class*="hover:bg-slate-800"]:hover, html.white-bg [class*="hover:bg-slate-700"]:hover, html.white-bg [class*="hover:bg-white/"]:hover { background-color: #eef2ff !important; }
+html.white-bg [class*="hover:bg-slate-900"]:hover { background-color: #f8fafc !important; }
+html.white-bg .bg-gradient-to-r, html.white-bg .bg-gradient-to-br, html.white-bg .bg-gradient-to-b, html.white-bg .bg-gradient-to-tr {
+  --tw-gradient-from: #ffffff; --tw-gradient-to: #eef2ff; --tw-gradient-via: #f8fafc;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.white-bg .bg-slate-900\/60, html.white-bg .bg-slate-900\/40, html.white-bg .bg-slate-900\/80, html.white-bg .bg-slate-900\/50 {
+  box-shadow: 0 1px 3px rgb(15 23 42 / .08), 0 1px 2px rgb(15 23 42 / .05);
 }
 
-html.white-bg .bg-slate-950,
-html.white-bg .bg-slate-900,
-html.white-bg .bg-slate-900\/60,
-html.white-bg .bg-slate-950\/90 {
-  background: #ffffff !important;
-}
-html.white-bg .border-slate-800,
-html.white-bg .border-slate-800\/80 {
-  border-color: #e2e8f0 !important;
-}
-html.white-bg .text-slate-200,
-html.white-bg .text-slate-100,
-html.white-bg .text-white,
-html.white-bg .text-slate-300 {
-  color: #0f172a !important;
-}
+/* Borders / dividers / rings */
+html.white-bg .border-slate-800, html.white-bg [class*="border-slate-800/"] { border-color: #e2e8f0 !important; }
+html.white-bg .border-slate-700, html.white-bg [class*="border-slate-700/"] { border-color: #cbd5e1 !important; }
+html.white-bg .border-slate-600 { border-color: #cbd5e1 !important; }
+html.white-bg [class*="border-white/"] { border-color: #e2e8f0 !important; }
+html.white-bg .divide-slate-800 > :not([hidden]) ~ :not([hidden]), html.white-bg [class*="divide-slate-800/"] > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+html.white-bg .ring-slate-700, html.white-bg .ring-slate-800 { --tw-ring-color: #cbd5e1 !important; }
+
+/* Text: light slate becomes dark slate */
+html.white-bg .text-white, html.white-bg .text-slate-50, html.white-bg .text-slate-100 { color: #0f172a !important; }
+html.white-bg .text-slate-200 { color: #1e293b !important; }
+html.white-bg .text-slate-300 { color: #334155 !important; }
 html.white-bg .text-slate-400 { color: #475569 !important; }
-html.white-bg .bg-slate-800 { background: #f8fafc !important; }
-html.white-bg .bg-slate-900\/60 { background: #ffffff !important; }
-html.white-bg .hover\:bg-slate-800\/40:hover { background: #f1f5f9 !important; }
-html.white-bg .border-slate-800 { border-color: #e2e8f0 !important; }
-html.white-bg .bg-slate-950\/90 { background: #ffffff !important; }
 html.white-bg .text-slate-500 { color: #64748b !important; }
-html.white-bg .bg-indigo-500\/10 { background: #e0e7ff !important; }
+html.white-bg [class*="hover:text-white"]:hover, html.white-bg [class*="hover:text-slate-100"]:hover, html.white-bg [class*="hover:text-slate-200"]:hover { color: #0f172a !important; }
+html.white-bg .placeholder-slate-500::placeholder, html.white-bg .placeholder-slate-400::placeholder { color: #94a3b8 !important; }
+
+/* Accent text tuned for dark backgrounds */
+html.white-bg .text-indigo-200, html.white-bg .text-indigo-300, html.white-bg .text-indigo-400 { color: #4338ca !important; }
+html.white-bg .text-violet-300, html.white-bg .text-violet-400, html.white-bg .text-purple-300, html.white-bg .text-purple-400, html.white-bg .text-fuchsia-300 { color: #6d28d9 !important; }
+html.white-bg .text-emerald-300, html.white-bg .text-emerald-400, html.white-bg .text-green-300, html.white-bg .text-green-400, html.white-bg .text-teal-300 { color: #047857 !important; }
+html.white-bg .text-amber-200, html.white-bg .text-amber-300, html.white-bg .text-amber-400, html.white-bg .text-yellow-300, html.white-bg .text-orange-300 { color: #b45309 !important; }
+html.white-bg .text-red-300, html.white-bg .text-red-400, html.white-bg .text-rose-300, html.white-bg .text-rose-400 { color: #be123c !important; }
+html.white-bg .text-sky-300, html.white-bg .text-sky-400, html.white-bg .text-blue-300, html.white-bg .text-blue-400, html.white-bg .text-cyan-300 { color: #0369a1 !important; }
+
+/* Tinted accent chips/buttons */
+html.white-bg [class*="bg-indigo-600/"], html.white-bg [class*="bg-indigo-500/"] { background-color: #e0e7ff !important; }
+html.white-bg [class*="bg-emerald-500/"], html.white-bg [class*="bg-green-500/"] { background-color: #d1fae5 !important; }
+html.white-bg [class*="bg-amber-500/"], html.white-bg [class*="bg-yellow-500/"] { background-color: #fef3c7 !important; }
+html.white-bg [class*="bg-red-500/"], html.white-bg [class*="bg-rose-500/"] { background-color: #ffe4e6 !important; }
+html.white-bg [class*="bg-violet-500/"], html.white-bg [class*="bg-purple-500/"] { background-color: #ede9fe !important; }
+html.white-bg [class*="bg-sky-500/"], html.white-bg [class*="bg-blue-500/"] { background-color: #e0f2fe !important; }
+
+/* Solid coloured buttons/badges keep white text */
+html.white-bg .bg-indigo-500, html.white-bg .bg-indigo-600, html.white-bg .bg-indigo-700,
+html.white-bg .bg-violet-500, html.white-bg .bg-violet-600, html.white-bg .bg-purple-500, html.white-bg .bg-purple-600,
+html.white-bg .bg-emerald-500, html.white-bg .bg-emerald-600, html.white-bg .bg-green-500, html.white-bg .bg-green-600,
+html.white-bg .bg-red-500, html.white-bg .bg-red-600, html.white-bg .bg-rose-500, html.white-bg .bg-rose-600,
+html.white-bg .bg-blue-500, html.white-bg .bg-blue-600, html.white-bg .bg-sky-500, html.white-bg .bg-sky-600,
+html.white-bg .bg-amber-500, html.white-bg .bg-amber-600 { color: #ffffff !important; }
+html.white-bg .bg-indigo-500 *, html.white-bg .bg-indigo-600 *, html.white-bg .bg-indigo-700 *,
+html.white-bg .bg-violet-600 *, html.white-bg .bg-purple-600 *, html.white-bg .bg-emerald-600 *,
+html.white-bg .bg-red-600 *, html.white-bg .bg-rose-600 *, html.white-bg .bg-blue-600 *, html.white-bg .bg-sky-600 * { color: #ffffff !important; }
+html.white-bg [class*="hover:bg-indigo-500"]:hover, html.white-bg [class*="hover:bg-indigo-600"]:hover { background-color: #4f46e5 !important; color: #ffffff !important; }
+
+/* Form controls */
+html.white-bg input, html.white-bg select, html.white-bg textarea {
+  background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important;
+}
+html.white-bg input::placeholder, html.white-bg textarea::placeholder { color: #94a3b8 !important; }
+html.white-bg option { background-color: #ffffff; color: #0f172a; }
+
+/* Smooth theme switch */
+html.white-bg *, html:not(.white-bg) * { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
