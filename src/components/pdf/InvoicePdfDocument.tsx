@@ -2,7 +2,7 @@
 
 import React from "react";
 import { getInvoiceTemplate, stripTemplateMarker, templateIdFromNotes } from "@/lib/invoice-templates";
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"; import { getInvoiceLabels } from "@/lib/invoice-i18n";
+import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"; import { getInvoiceLabels } from "@/lib/invoice-i18n"; import { formatCurrency } from "@/lib/currencies";
 
 const styles = StyleSheet.create({
   page: {
@@ -185,7 +185,7 @@ export function InvoicePdfDocument({
     }
   };
 
-  const symbol = getSymbol(currency); const tpl = getInvoiceTemplate(templateId ?? templateIdFromNotes(notes)); const p = tpl.palette; const cleanNotes = stripTemplateMarker(notes);
+  const symbol = getSymbol(currency); void symbol; const tpl = getInvoiceTemplate(templateId ?? templateIdFromNotes(notes)); const p = tpl.palette; const cleanNotes = stripTemplateMarker(notes);
 
   const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
   const discountAmount = subtotal * (discountRate / 100);
