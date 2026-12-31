@@ -22,7 +22,7 @@ import { getBusinessSettings } from "@/lib/actions/settings";
 import { calculateInvoiceTotals } from "@/lib/calculator";
 import { ClientDto } from "@/lib/types/dto";
 
-const ESTIMATE_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "NOK", "SEK", "DKK"] as const;
+const ESTIMATE_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "INR", "SEK", "NOK", "DKK", "ISK", "PLN", "HKD", "SGD", "KRW", "MXN", "BRL", "ZAR", "AED", "TRY", "CZK", "HUF"] as const;
 type EstimateCurrency = typeof ESTIMATE_CURRENCIES[number];
 const isEstimateCurrency = (value: string): value is EstimateCurrency => ESTIMATE_CURRENCIES.includes(value as EstimateCurrency);
 
