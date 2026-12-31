@@ -346,7 +346,7 @@ export default function AiCreatePage() {
 
               <div className="flex items-center justify-between px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
                 <button
-                  onClick={() => { if (isRecording) recognitionRef.current?.stop(); setIsRecording(false); setVoiceTranscript(""); setInterimText(""); setError(null); }}
+                  onClick={() => { if (isRecording) recognitionRef.current?.stop(); setIsRecording(false); setVoiceTranscript(""); setInterimText(""); setError(""); }}
                   className="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1"
                 >
                   <RotateCcw size={12} /> Clear
