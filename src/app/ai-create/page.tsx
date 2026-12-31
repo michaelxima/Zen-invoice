@@ -110,7 +110,7 @@ export default function AiCreatePage() {
     const recognition = new SR();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = "en-US";
+    const savedLang = (() => { try { return localStorage.getItem("zen-lang"); } catch { return null; } })(); const langMap: Record<string, string> = { en: "en-US", sv: "sv-SE", no: "nb-NO", da: "da-DK", fi: "fi-FI", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", pl: "pl-PL" }; recognition.lang = (savedLang && langMap[savedLang]) || navigator.language || "en-US";
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       let final = "";
@@ -126,7 +126,7 @@ export default function AiCreatePage() {
 
     recognition.onend = () => setIsRecording(false);
     recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
-      if (e.error !== "aborted") setError(`Voice error: ${e.error}`);
+      if (e.error !== "aborted") setError(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone permission was denied. Allow microphone access in your browser site settings, or type your invoice description below instead." : e.error === "no-speech" ? "No speech was detected. Tap record and describe the client, services, amounts and currency, or type below." : e.error === "audio-capture" ? "No microphone was found. Connect a microphone or type your invoice description below." : e.error === "network" ? "Voice recognition needs a network connection. Check your connection or type below." : `Voice recognition stopped (${e.error}). You can try again or type below.`);
       setIsRecording(false);
     };
 
@@ -134,8 +134,8 @@ export default function AiCreatePage() {
     return () => { recognition.stop(); };
   }, []);
 
-  const toggleRecording = () => {
-    if (!recognitionRef.current) return;
+  const toggleRecording = async () => {
+    if (!recognitionRef.current) { setError("Voice recognition is not supported in this browser. Type your invoice description below instead."); return; }
     if (isRecording) {
       recognitionRef.current.stop();
       setIsRecording(false);
@@ -143,7 +143,7 @@ export default function AiCreatePage() {
       setVoiceTranscript("");
       setInterimText("");
       setError("");
-      recognitionRef.current.start();
+      try { if (navigator.mediaDevices?.getUserMedia) { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); stream.getTracks().forEach((t) => t.stop()); } recognitionRef.current.start(); } catch (err) { setIsRecording(false); setError(err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "Microphone permission was denied. Allow microphone access in your browser site settings, or type your invoice description below instead." : "Could not start recording. Check your microphone permission or type your invoice description below."); return; }
       setIsRecording(true);
     }
   };
@@ -346,7 +346,7 @@ export default function AiCreatePage() {
 
               <div className="flex items-center justify-between px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
                 <button
-                  onClick={() => { setVoiceTranscript(""); setInterimText(""); }}
+                  onClick={() => { if (isRecording) recognitionRef.current?.stop(); setIsRecording(false); setVoiceTranscript(""); setInterimText(""); setError(null); }}
                   className="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1"
                 >
                   <RotateCcw size={12} /> Clear
