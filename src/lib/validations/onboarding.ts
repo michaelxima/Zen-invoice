@@ -2,7 +2,7 @@
 // (src/lib/actions/auth.ts); these checks only give fast, per-step feedback.
 
 // The currencies a business can choose at sign-up. The server schema uses this same list.
-export const SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "NOK", "SEK", "DKK"] as const;
+export const SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "INR", "SEK", "NOK", "DKK", "ISK", "PLN", "HKD", "SGD", "KRW", "MXN", "BRL", "ZAR", "AED", "TRY", "CZK", "HUF"] as const;
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 
 export function isSupportedCurrency(value: string): value is SupportedCurrency {

@@ -19,7 +19,7 @@ import {
 import { getClients, createClient, updateClient, deleteClient } from "@/lib/actions/clients";
 import { ClientDto } from "@/lib/types/dto";
 
-const CLIENT_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "NOK", "SEK", "DKK"] as const;
+const CLIENT_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "INR", "SEK", "NOK", "DKK", "ISK", "PLN", "HKD", "SGD", "KRW", "MXN", "BRL", "ZAR", "AED", "TRY", "CZK", "HUF"] as const;
 type ClientCurrency = typeof CLIENT_CURRENCIES[number];
 const normalizeClientCurrency = (value: string): ClientCurrency => CLIENT_CURRENCIES.includes(value as ClientCurrency) ? value as ClientCurrency : "USD";
 

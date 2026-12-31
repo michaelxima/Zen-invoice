@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Sidebar } from "@/components/Sidebar";
 import { getBusinessSettings, updateBusinessSettings } from "@/lib/actions/settings";
-import { signOutEverywhere } from "@/lib/actions/sessions";
+import { signOutEverywhere } from "@/lib/actions/sessions"; import { COUNTRIES, CURRENCIES, countryInfo } from "@/lib/currencies";
 
 type Settings = {
   name: string;
@@ -128,9 +128,9 @@ export default function SettingsPage() {
               <label className="block text-sm">Tax ID / VAT number
                 <input maxLength={80} value={settings.taxId} onChange={(event) => updateField("taxId", event.target.value)} className="mt-1 w-full bg-slate-800 rounded-lg px-3 py-2" />
               </label>
-              <label className="block text-sm">Default currency
+              <label className="block text-sm">Country<select aria-label="Country" defaultValue="" onChange={(e) => { const info = countryInfo(e.target.value); if (info) { try { localStorage.setItem("zen-lang", info.language); } catch {} updateField("currency", info.currency); } }} className="mt-1 w-full bg-slate-800 rounded-lg px-3 py-2 text-sm text-white"><option value="">Select country</option>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.currency} / {c.taxLabel})</option>)}</select></label><label className="block text-sm">Default currency
                 <select value={settings.currency} onChange={(event) => updateField("currency", event.target.value)} className="mt-1 w-full bg-slate-800 rounded-lg px-3 py-2">
-                  {["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "NOK", "SEK", "DKK"].map((currency) => <option key={currency}>{currency}</option>)}
+                  {CURRENCIES.map((c) => c.code).map((currency) => <option key={currency}>{currency}</option>)}
                 </select>
               </label>
               <button disabled={saving} className="px-4 py-2 rounded-lg bg-indigo-600 text-sm font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save business settings"}</button>

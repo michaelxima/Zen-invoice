@@ -19,7 +19,7 @@ const InvoiceDraftSchema = z.object({
   businessAddress: z.string().max(500).default(""),
   issueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "SEK", "NOK", "DKK"]),
+  currency: z.enum(["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "INR", "SEK", "NOK", "DKK", "ISK", "PLN", "HKD", "SGD", "KRW", "MXN", "BRL", "ZAR", "AED", "TRY", "CZK", "HUF"]),
   items: z.array(z.object({
     description: z.string().trim().min(1).max(500),
     quantity: z.number().positive().max(1_000_000),
