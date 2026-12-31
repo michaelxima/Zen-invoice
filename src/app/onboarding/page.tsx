@@ -242,7 +242,7 @@ export default function OnboardingPage() {
                 <TextField label="City" autoComplete="address-level2" required {...bind("city")} />
                 <TextField label="Postal code" autoComplete="postal-code" required {...bind("postalCode")} />
                 <TextField label="State / region" autoComplete="address-level1" {...bind("state")} />
-                <FieldShell label="Country selector"><select aria-label="Country" value={values.country} onChange={(event) => setField("country", event.target.value)} className={inputClass}><option value="">Select country</option>{COUNTRIES.map((c) => <option key={c.code} value={c.name}>{c.name} ({c.currency} / {c.taxLabel})</option>)}</select></FieldShell><TextField label="Country" autoComplete="country-name" required {...bind("country")} />
+                <label className="block text-sm">Country selector<select aria-label="Country" value={values.country} onChange={(event) => setField("country", event.target.value)} className={inputClass}><option value="">Select country</option>{COUNTRIES.map((c) => <option key={c.code} value={c.name}>{c.name} ({c.currency} / {c.taxLabel})</option>)}</select></label><TextField label="Country" autoComplete="country-name" required {...bind("country")} />
               </div>
               <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                 <BackButton onClick={() => goToStep(1)} />
