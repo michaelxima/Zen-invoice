@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Sidebar } from "@/components/Sidebar";
 import { getBusinessSettings, updateBusinessSettings } from "@/lib/actions/settings";
-import { signOutEverywhere } from "@/lib/actions/sessions";
+import { signOutEverywhere } from "@/lib/actions/sessions"; import { COUNTRIES, CURRENCIES, countryInfo } from "@/lib/currencies";
 
 type Settings = {
   name: string;
