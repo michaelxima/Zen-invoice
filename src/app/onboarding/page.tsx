@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
-import { registerUser } from "@/lib/actions/auth";
+import { registerUser } from "@/lib/actions/auth"; import { COUNTRIES, CURRENCIES } from "@/lib/currencies";
 import {
   type OnboardingErrors,
   type OnboardingField,
@@ -26,7 +26,7 @@ import {
 
 const steps = ["Welcome", "Sign up", "Account", "Business"];
 
-const currencies: Array<[string, string]> = [
+const currencies: Array<[string, string]> = CURRENCIES.map((c) => [c.code, `${c.code} - ${c.name} (${c.symbol})`] as [string, string]); const legacyCurrencies: Array<[string, string]> = []; void legacyCurrencies; const _unused: Array<[string, string]> = [
   ["USD", "USD — US Dollar"],
   ["EUR", "EUR — Euro"],
   ["GBP", "GBP — British Pound"],
@@ -59,7 +59,7 @@ export default function OnboardingPage() {
   });
 
   function setField(field: OnboardingField, value: string) {
-    setValues((current) => ({ ...current, [field]: value }));
+    const info = field === "country" ? COUNTRIES.find((c) => c.name === value || c.code === value) : undefined; if (info) { try { localStorage.setItem("zen-lang", info.language); } catch {} } setValues((current) => ({ ...current, [field]: value, ...(info ? { currency: info.currency } : {}) }));
   }
 
   function bind(field: OnboardingField) {
