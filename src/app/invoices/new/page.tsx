@@ -34,7 +34,7 @@ interface LineItem {
   unitPrice: number;
 }
 
-const SUPPORTED_CURRENCIES = CURRENCIES.map((c) => c.code) as const;
+const SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "INR", "SEK", "NOK", "DKK", "ISK", "PLN", "HKD", "SGD", "KRW", "MXN", "BRL", "ZAR", "AED", "TRY", "CZK", "HUF"] as const;
 type InvoiceCurrency = typeof SUPPORTED_CURRENCIES[number];
 const isInvoiceCurrency = (value: string): value is InvoiceCurrency => SUPPORTED_CURRENCIES.includes(value as InvoiceCurrency);
 
