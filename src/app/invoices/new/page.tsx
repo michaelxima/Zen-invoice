@@ -353,7 +353,7 @@ export default function NewInvoicePage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Currency</label>
+                <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.language}</label><select aria-label="Invoice language" value={invoiceLanguage} onChange={(e) => setInvoiceLanguage(e.target.value)} className="w-full bg-[#12121a] border border-white/10 rounded-lg px-3 py-2 text-sm text-white mb-4">{INVOICE_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Currency</label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as InvoiceCurrency)}
@@ -367,7 +367,7 @@ export default function NewInvoicePage() {
                   <option value="JPY">JPY (¥)</option>
                   <option value="NOK">NOK (kr)</option>
                   <option value="SEK">SEK (kr)</option>
-                  <option value="DKK">DKK (kr)</option>
+                  <option value="DKK">DKK (kr)</option><option value="CHF">CHF - Swiss Franc</option><option value="NZD">NZD - New Zealand Dollar</option><option value="CNY">CNY - Chinese Yuan</option><option value="INR">INR - Indian Rupee</option><option value="ISK">ISK - Icelandic Krona</option><option value="PLN">PLN - Polish Zloty</option><option value="HKD">HKD - Hong Kong Dollar</option><option value="SGD">SGD - Singapore Dollar</option><option value="KRW">KRW - South Korean Won</option><option value="MXN">MXN - Mexican Peso</option><option value="BRL">BRL - Brazilian Real</option><option value="ZAR">ZAR - South African Rand</option><option value="AED">AED - UAE Dirham</option><option value="TRY">TRY - Turkish Lira</option><option value="CZK">CZK - Czech Koruna</option><option value="HUF">HUF - Hungarian Forint</option>
                 </select>
               </div>
               <div>
