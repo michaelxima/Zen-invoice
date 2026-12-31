@@ -1,4 +1,4 @@
-"use client"; import { INVOICE_LANGUAGES, getInvoiceLabels } from "@/lib/invoice-i18n";
+"use client"; import { INVOICE_LANGUAGES, getInvoiceLabels } from "@/lib/invoice-i18n"; import { COUNTRIES, CURRENCIES, countryInfo, formatCurrency, currencySymbol } from "@/lib/currencies";
 
 export const dynamic = 'force-dynamic';
 
@@ -102,7 +102,7 @@ export default function NewInvoicePage() {
   defaultDueDate.setDate(defaultDueDate.getDate() + 14);
   const [dueDate, setDueDate] = useState(defaultDueDate.toISOString().split("T")[0]);
 
-  const [currency, setCurrency] = useState<InvoiceCurrency>("USD");
+  const [currency, setCurrency] = useState<InvoiceCurrency>("USD"); const [country, setCountry] = useState(""); const [taxLabel, setTaxLabel] = useState("");
   const status = "Draft" as const; const [invoiceLanguage, setInvoiceLanguage] = useState("en"); const [invoiceNote, setInvoiceNote] = useState(""); const L = getInvoiceLabels(invoiceLanguage); const noteLen = invoiceNote.trim().length; const noteInvalid = noteLen > 0 && (noteLen < 200 || noteLen > 300);
 
   const [selectedClientId, setSelectedClientId] = useState("");
@@ -196,7 +196,7 @@ export default function NewInvoicePage() {
     }
   };
 
-  const symbol = getSymbol(currency);
+  const symbol = currencySymbol(currency);
 
   const totals = calculateInvoiceTotals(items, Number(taxRate), Number(discountRate), currency);
   const { subtotal, discountAmount, taxAmount, total } = totals;
@@ -508,7 +508,7 @@ export default function NewInvoicePage() {
                       />
                     </div>
                     <span className="w-20 text-right text-xs font-mono font-bold text-white">
-                      {symbol}{(item.quantity * item.unitPrice).toFixed(currency === "JPY" ? 0 : 2)}
+                      {formatCurrency(item.quantity * item.unitPrice, currency)}
                     </span>
                     <button 
                       onClick={() => handleRemoveItem(item.id)}
@@ -521,7 +521,7 @@ export default function NewInvoicePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.language}</label><select aria-label={L.language} value={invoiceLanguage} onChange={(e)=>setInvoiceLanguage(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">{INVOICE_LANGUAGES.map((l)=>(<option key={l.code} value={l.code}>{l.name}</option>))}</select></div><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.note} (200–300)</label><textarea aria-label={L.note} rows={3} maxLength={300} value={invoiceNote} onChange={(e)=>setInvoiceNote(e.target.value)} placeholder="Optional — leave empty to hide" className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300" /><div className={noteInvalid?"text-xs text-red-400":"text-xs text-slate-500"}>{noteLen}/300 {L.characters}{noteInvalid?" — 0 or 200–300":""}</div></div></div>{/* Calculations & Notes */}
+            <div className="mb-4"><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Country{taxLabel ? ` (${taxLabel})` : ""}</label><select aria-label="Country" value={country} onChange={(e) => { setCountry(e.target.value); const info = countryInfo(e.target.value); if (info) { setCurrency(info.currency as InvoiceCurrency); setInvoiceLanguage(info.language); setTaxLabel(info.taxLabel); } }} className="w-full bg-[#12121a] border border-white/10 rounded-lg px-3 py-2 text-sm text-white"><option value="">Select country</option>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>)}</select></div><div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.language}</label><select aria-label={L.language} value={invoiceLanguage} onChange={(e)=>setInvoiceLanguage(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">{INVOICE_LANGUAGES.map((l)=>(<option key={l.code} value={l.code}>{l.name}</option>))}</select></div><div><label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.note} (200–300)</label><textarea aria-label={L.note} rows={3} maxLength={300} value={invoiceNote} onChange={(e)=>setInvoiceNote(e.target.value)} placeholder="Optional — leave empty to hide" className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300" /><div className={noteInvalid?"text-xs text-red-400":"text-xs text-slate-500"}>{noteLen}/300 {L.characters}{noteInvalid?" — 0 or 200–300":""}</div></div></div>{/* Calculations & Notes */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-semibold text-slate-400 uppercase mb-1">{L.notes}</label>
@@ -536,7 +536,7 @@ export default function NewInvoicePage() {
               <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2 text-xs">
                 <div className="flex justify-between text-slate-400">
                   <span>{L.subtotal}:</span>
-                  <span className="font-mono font-semibold text-white">{symbol}{subtotal.toFixed(currency === "JPY" ? 0 : 2)}</span>
+                  <span className="font-mono font-semibold text-white">{formatCurrency(subtotal, currency)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-400">
                   <span>Discount (%):</span>
@@ -562,7 +562,7 @@ export default function NewInvoicePage() {
                 </div>
                 <div className="pt-2 border-t border-slate-800 flex justify-between font-bold text-sm text-white">
                   <span>Total Amount:</span>
-                  <span className="text-indigo-400 font-mono">{symbol}{total.toFixed(currency === "JPY" ? 0 : 2)}</span>
+                  <span className="text-indigo-400 font-mono">{formatCurrency(total, currency)}</span>
                 </div>
               </div>
             </div>
