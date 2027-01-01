@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, numeric, varchar, uuid, uniqueIndex, index, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, numeric, varchar, uuid, uniqueIndex, index, primaryKey, integer, jsonb, boolean } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -152,4 +152,35 @@ export const authAccounts = pgTable(
     primaryKey({ columns: [table.provider, table.providerAccountId] }),
     uniqueIndex("auth_accounts_user_provider_uq").on(table.userId, table.provider),
   ],
+);
+
+export type RecurringInvoiceItem = { description: string; quantity: number; unitPrice: number; taxRate?: number };
+export const recurringInvoices = pgTable(
+  "recurring_invoices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    name: varchar("name", { length: 255 }).notNull(),
+    frequency: varchar("frequency", { length: 20 }).notNull().default("monthly"),
+    intervalCount: integer("interval_count").notNull().default(1),
+    status: varchar("status", { length: 20 }).notNull().default("active"),
+    startDate: timestamp("start_date").notNull(),
+    nextRunDate: timestamp("next_run_date").notNull(),
+    endDate: timestamp("end_date"),
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    language: varchar("language", { length: 10 }).notNull().default("en"),
+    paymentTermsDays: integer("payment_terms_days").notNull().default(14),
+    taxRate: numeric("tax_rate", { precision: 6, scale: 3 }).notNull().default("0"),
+    discountRate: numeric("discount_rate", { precision: 6, scale: 3 }).notNull().default("0"),
+    notes: text("notes"),
+    items: jsonb("items").$type<RecurringInvoiceItem[]>().notNull().default([]),
+    autoSend: boolean("auto_send").notNull().default(false),
+    lastGeneratedAt: timestamp("last_generated_at"),
+    lastInvoiceId: uuid("last_invoice_id").references(() => invoices.id, { onDelete: "set null" }),
+    generatedCount: integer("generated_count").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [index("recurring_business_next_idx").on(t.businessId, t.nextRunDate)],
 );
