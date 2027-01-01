@@ -291,7 +291,7 @@ export default function AiCreatePage() {
                 placeholder="e.g. Bill Acme Corp $3,500 for Mobile App Design and $500 for Cloud Hosting in USD, due in 30 days, 10% VAT…"
                 className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none p-4"
               />
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
+<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
                 <span className="text-xs text-slate-500">Natural language · any currency · any language</span>
                 <button
                   onClick={() => handleGenerate()}
@@ -344,7 +344,8 @@ export default function AiCreatePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
+                            <textarea aria-label="Voice transcript or typed description" value={combinedVoiceText} onChange={(e) => { setVoiceTranscript(e.target.value); setInterimText(""); }} placeholder="Dictate above, or type your invoice description here if the microphone is unavailable" rows={4} className="mx-4 mb-4 w-[calc(100%-2rem)] rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-slate-100 placeholder:text-slate-500" />
+<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/80 bg-slate-950/40">
                 <button
                   aria-label="Clear voice transcript" onClick={() => { if (isRecording) recognitionRef.current?.stop(); setIsRecording(false); setVoiceTranscript(""); setInterimText(""); setError(""); }}
                   className="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1"

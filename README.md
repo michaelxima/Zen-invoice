@@ -11,7 +11,7 @@ Invoice Claw is a multi-tenant invoicing application built with Next.js App Rout
 - Stripe Connect Standard OAuth and connected-account Checkout are available only after platform configuration; a signed connected-account webhook is required to mark an invoice paid. No manual or simulated payment path marks invoices paid.
 - AI parsing is optional. Enable it only after reviewing third-party data processing and privacy obligations.
 
-Recurring invoice scheduling is not available yet. The route is informational only; no schedule is created or run.
+Recurring invoices: create, edit, pause/resume and delete weekly/monthly/quarterly/yearly schedules at /recurring; due schedules generate draft invoices (processed on page open and by the daily Netlify scheduled function calling /api/cron/recurring with CRON_SECRET).
 
 ## Runtime and package manager
 
